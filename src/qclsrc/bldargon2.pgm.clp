@@ -62,8 +62,8 @@
 PGM
 
 /* Define variables. */
-DCL VAR(&ARGON2LIB) TYPE(*CHAR) LEN(10) VALUE('HILLB1')
-DCL VAR(&ROOT) TYPE(*CHAR) LEN(75) VALUE('/home/hillb/argon2/src/')
+DCL VAR(&ARGON2LIB) TYPE(*CHAR) LEN(10) VALUE('MYLIB')
+DCL VAR(&ROOT) TYPE(*CHAR) LEN(75) VALUE('/opt/argon2/src/')
 
 /* You should not have to change any code below. */
 DCL VAR(&INC1) TYPE(*CHAR) LEN(75)

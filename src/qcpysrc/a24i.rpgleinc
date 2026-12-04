@@ -47,10 +47,10 @@ DCL-PR A24I_Argon2Hash INT(10) EXTPROC('A24I_C_Argon2Hash');
 END-PR;
 
 // -------------------------------------------------------------------------------------------------
-// Create a hashed string.
+// Verify a hashed string.
 //
 // @param Which algorithm to be used: 0=Argon2d, 1=Argon2i, 2=Argon2id.
-// @param The hash to test the password against - does not need to be NUL-terminated.
+// @param The encoded hash to test the password against - does not need to be NUL-terminated.
 // @param The length of the encoded P-H-C string. Must be 4 - 4294967295.
 // @param The password to be tested. Must be 1 - 4294967295 characters.
 // @param The length of the password in bytes. Use %LEN(password).

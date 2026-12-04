@@ -208,6 +208,14 @@ END-PROC a24is;
 //
 // Overview: create an encoded Argon2 hash based on input from the user.
 //
+//   Please note the CCSID(*UTF8) for the password and CCSID(*HEX) for the randomly generated salt
+// variables. This is because the password can be any UTF-8 character, and the salt is a random
+// binary value that is best represented in hexadecimal.
+//
+//   When you write your own programs, be sure to use these CCSID attributes for password and 
+// randomly generated salt variables. Otherwise your generated encoded hashes will not be compatible
+// with non-IBM i platforms. This is because IBM i uses EBCDIC natively and Argon2 uses ASCII/UTF-8.
+//
 // @return *ON if successful, *OFF otherwise.
 ///
 // -------------------------------------------------------------------------------------------------
@@ -591,6 +599,10 @@ END-PROC Initialize;
 // Procedure: VerifyEncodedHash
 //
 // Overview: verify an encoded Argon2 hash based on input from the user.
+//
+//   Like the CreateEncodedHash procedure, note the CCSID(*UTF8) for the password variable. This is
+// required to verify a valid Argon2 hash which uses the ASCII/UTF-8 character set instead of
+// EBCDIC which is native to IBM i.
 //
 // @return *ON if successful, *OFF otherwise.
 ///
