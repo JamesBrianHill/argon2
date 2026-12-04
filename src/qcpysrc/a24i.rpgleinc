@@ -1,0 +1,110 @@
+**FREE
+// -------------------------------------------------------------------------------------------------
+// This copybooks defines the procedures needed to use the Argon2 hashing algorithms.
+//
+// @author James Brian Hill
+// @copyright Copyright (c) 2015 - 2026 by James Brian Hill
+// @license CC0 1.0 Universal or Apache 2.0
+// @link https://creativecommons.org/publicdomain/zero/1.0
+// @link https://www.apache.org/licenses/LICENSE-2.0
+// @link https://github.com/P-H-C/phc-winner-argon2
+// @link https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+// @link https://www.ibm.com/docs/en/i/7.6.0?topic=q-generate-pseudorandom-numbers-qc3addsd-qc3genprns
+// @link https://www.ibm.com/docs/en/i/7.6.0?topic=c-basic-random-number-generation-ceeran0
+// @link https://www.ibm.com/docs/en/i/7.6.0?topic=functions-random-rand
+// -------------------------------------------------------------------------------------------------
+
+// -------------------------------------------------------------------------------------------------
+// Create a hashed string.
+//
+// @param Which algorithm to be used: 0=Argon2d, 1=Argon2i, 2=Argon2id.
+// @param OWASP recommends at least 2.
+// @param OWASP recommends at least 19456KiB (which is 19MiB).
+// @param OWASP recommends 1 or more degrees of parallelism. Must be 1 - 16777215.
+// @param The password for which you want to create a hash. Must be 1 - 4294967295 characters.
+// @param The length of the password in bytes. Use %LEN(password).
+// @param The randomly generated salt. Must be 8 - 4294967295 bytes. RFC 9106 recommends 16.
+// @param The length of the salt in bytes. Use %LEN(salt).
+// @param The length of the resulting hash. Must be 4 - 4294967295. Argon2 recommends 32.
+// @param Where to store the generated hash. Will be NUL-terminated.
+// @param The maximum allowed length of the hash. Use %LEN(encoded). Must be 4 - 4294967295.
+// @param The length of the generated hash not including the NUL terminator. Must be 4 - 4294967295.
+// @return 0 on success, non-zero on failure. See Argon2_ErrorCodes in src/argon2/include/argon2.h.
+// -------------------------------------------------------------------------------------------------
+DCL-PR A24I_Argon2Hash INT(10) EXTPROC('A24I_C_Argon2Hash');
+  i_variant LIKE(tpl_a24i_int) CONST;
+  i_time_cost LIKE(tpl_a24i_int) CONST;
+  i_memory_kib LIKE(tpl_a24i_int) CONST;
+  i_lanes LIKE(tpl_a24i_int) CONST;
+  i_password POINTER VALUE;
+  i_password_len LIKE(tpl_a24i_int) CONST;
+  i_salt POINTER VALUE;
+  i_salt_len LIKE(tpl_a24i_int) CONST;
+  i_hash_len LIKE(tpl_a24i_int) CONST;
+  o_encoded POINTER VALUE;
+  i_capacity LIKE(tpl_a24i_int) CONST;
+  o_encoded_len LIKE(tpl_a24i_int);
+END-PR;
+
+// -------------------------------------------------------------------------------------------------
+// Create a hashed string.
+//
+// @param Which algorithm to be used: 0=Argon2d, 1=Argon2i, 2=Argon2id.
+// @param The hash to test the password against - does not need to be NUL-terminated.
+// @param The length of the encoded P-H-C string. Must be 4 - 4294967295.
+// @param The password to be tested. Must be 1 - 4294967295 characters.
+// @param The length of the password in bytes. Use %LEN(password).
+//
+// @return 0 on success, non-zero on failure. See Argon2_ErrorCodes in src/argon2/include/argon2.h.
+// -------------------------------------------------------------------------------------------------
+DCL-PR A24I_Argon2Verify INT(10) EXTPROC('A24I_C_Argon2Verify');
+  i_variant LIKE(tpl_a24i_int) CONST;
+  i_encoded POINTER VALUE;
+  i_encoded_len LIKE(tpl_a24i_int) CONST;
+  i_password POINTER VALUE;
+  i_password_len LIKE(tpl_a24i_int) CONST;
+END-PR;
+
+// -------------------------------------------------------------------------------------------------
+// Generate a random salt.
+//
+// @param Variable to hold the generated salt.
+// @param The length of the salt to be generated.
+// @param The type of pseudorandom number to be generated: 0 = real PRN, 1 = test PRN.
+// @param The parity. 0 = do not set parity, 1 = set each byte to odd parity, 2 = set each byte to even parity.
+// @param Error code data structure.
+//
+// @link https://www.ibm.com/docs/en/i/7.6.0?topic=q-generate-pseudorandom-numbers-qc3addsd-qc3genprns
+// @link https://www.ibm.com/docs/en/i/7.6.0?topic=parameter-error-code-format
+// -------------------------------------------------------------------------------------------------
+DCL-PR A24I_GenerateSalt EXTPROC('Qc3GenPRNs');
+  o_salt POINTER VALUE;
+  i_length LIKE(tpl_a24i_int) CONST;
+  i_type LIKE(tpl_a24i_byte) CONST;
+  i_parity LIKE(tpl_a24i_byte) CONST;
+  io_error_ds LIKEDS(tpl_a24i_error_ds);
+END-PR;
+
+// -------------------------------------------------------------------------------------------------
+// Global constants, template data structures, and template variables.
+// -------------------------------------------------------------------------------------------------
+DCL-C C_A24I_ARGON2D 0; // Faster, more resistant to GPU cracking attacks.
+DCL-C C_A24I_ARGON2I 1; // Slower, but better for password hashing than Argon2d.
+DCL-C C_A24I_ARGON2ID 2; // Hybrid of Argon2d and Argon2i, generally the best option.
+DCL-C C_A24I_ARGON2_OK 0;
+
+// -----------------------------------------------------------------------
+//   This is essentially the ERRC0100 data structure defined in
+// QSYSINC/QRPGLESRC,QUSEC but with better field names.
+// @link https://www.ibm.com/docs/en/i/7.6.0?topic=parameter-error-code-format
+// -----------------------------------------------------------------------
+DCL-DS tpl_a24i_error_ds QUALIFIED TEMPLATE;
+  bytes_provided LIKE(tpl_a24i_int) INZ(%SIZE(tpl_a24i_error_ds));
+  bytes_available LIKE(tpl_a24i_int) INZ(0);
+  exception_id CHAR(7) INZ(*BLANKS);
+  reserved LIKE(tpl_a24i_byte) INZ(*BLANKS);
+  exception_data VARCHAR(32767) INZ('');
+END-DS tpl_a24i_error_ds;
+
+DCL-S tpl_a24i_byte CHAR(1) TEMPLATE;
+DCL-S tpl_a24i_int INT(10) TEMPLATE;

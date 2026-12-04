@@ -1,0 +1,198 @@
+      *-------------------------------------------------------------------------
+      *   This screen allows users to test the Argon2 hash algorithms.
+      *
+      *   You may use this work under the terms of a Creative Commons CC0 1.0
+      * License/Waiver or the Apache Public License 2.0 at your option. The
+      * terms of these licenses can be found at the links below.
+      *
+      * @author James Brian Hill
+      * @copyright Copyright (c) 2026 by James Brian Hill
+      * @license CC0 1.0 Universal or Apache 2.0
+      * @link https://github.com/P-H-C/phc-winner-argon2
+      * @link https://www.rfc-editor.org/rfc/rfc9106.html
+      * @link https://creativecommons.org/publicdomain/zero/1.0
+      * @link https://www.apache.org/licenses/LICENSE-2.0 
+      *-------------------------------------------------------------------------
+     A                                      DSPSIZ(27 132 *DS4)
+     A                                      PRINT
+     A                                      INDARA
+     A*----- Main --------------------------------------------------------------
+     A          R R_MAIN
+     A                                      CF03(03 'Exit')
+     A                                      CF06(06 'Create')
+     A                                      CF08(08 'Verify')
+     A                                  1  2USER
+     A                                      COLOR(BLU)
+     A            D_PGMNAM      10A  O  1 14COLOR(BLU)
+     A                                  1 52'Argon2 Interactive Test'
+     A                                      COLOR(WHT)
+     A                                  1114DATE
+     A                                      COLOR(BLU)
+     A                                      EDTCDE(Y)
+     A                                  1124TIME
+     A                                      COLOR(BLU)
+     A                                  2  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ------------------------------------
+     A                                      --------------------------'
+     A                                      COLOR(PNK)
+     A                                  4  2'This program will allow you to cre-
+     A                                      ate and/or verify Argon2 encoded ha-
+     A                                      shes.'
+     A                                 10  2'Argon2: https://github.com/P-H-C/p-
+     A                                      hc-winner-argon2'
+     A                                 11  2'Argon2 for IBM i: https://github.c-
+     A                                      om/JamesBrianHill/argon2'
+     A                                 12  2'RFC 9106: https://www.rfc-editor.o-
+     A                                      rg/rfc/rfc9106.html'
+     A                                 13  2'OWASP: https://cheatsheetseries.ow-
+     A                                      asp.org/cheatsheets/Password_Storag-
+     A                                      e_Cheat_Sheet.html'
+     A                                 25 13'F3=Exit'
+     A                                      COLOR(BLU)
+     A                                 25 56'F6=Create'
+     A                                      COLOR(BLU)
+     A                                 25 78'F8=Verify'
+     A                                      COLOR(BLU)
+     A*----- Create ------------------------------------------------------------
+     A          R R_CREATE
+     A                                      CF11(11 'Reset')
+     A                                      CF12(12 'Cancel')
+     A                                  1  2USER
+     A                                      COLOR(BLU)
+     A            D_PGMNAM      10A  O  1 14COLOR(BLU)
+     A                                  1 53'Argon2 - Create Encoded Hash'
+     A                                      COLOR(WHT)
+     A                                  1114DATE
+     A                                      COLOR(BLU)
+     A                                      EDTCDE(Y)
+     A                                  1124TIME
+     A                                      COLOR(BLU)
+     A                                  2  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ------------------------------------
+     A                                      --------------------------'
+     A                                      COLOR(PNK)
+     A                                  3  2'Password:'
+     A                                      COLOR(BLU)
+     A            B_PASS       120A  B  3 12CHECK(LC)
+     A N82                                  COLOR(WHT)
+     A  82                                  COLOR(RED)
+     A                                  4  2'Salt:'
+     A                                      COLOR(BLU)
+     A            B_SALT        16A  B  4 12COLOR(WHT)
+     A                                      CHECK(LC)
+     A                                  4 29'(Leave blank for random)'
+     A                                      COLOR(BLU)
+     A                                  6  2'Time cost (iterations):'
+     A                                      COLOR(BLU)
+     A            B_TIME         1Y 0B  6 26COLOR(WHT)
+     A                                      RANGE(2 9)
+     A                                  6 28'(2-9) OWASP recommends >= 2.'
+     A                                      COLOR(BLU)
+     A                                  7  2'Memory cost (KiB):'
+     A                                      COLOR(BLU)
+     A            B_MEM          5Y 0B  7 21COLOR(WHT)
+     A                                      RANGE(19465 65536)
+     A                                  7 27'(19465-65536) OWASP recommends >= -
+     A                                      19465. RFC 9106 recommends >= 65536-
+     A                                      .'
+     A                                      COLOR(BLU)
+     A                                  8  2'Parallelism (threads):'
+     A                                      COLOR(BLU)
+     A            B_LANE         1Y 0B  8 25COLOR(WHT)
+     A                                      RANGE(1 9)
+     A                                  8 27'(1-9) OWASP recommends >= 1.'
+     A                                      COLOR(BLU)
+     A                                  9  2'Salt length:'
+     A                                      COLOR(BLU)
+     A            B_SLEN         2Y 0B  9 15COLOR(WHT)
+     A                                      RANGE(8 32)
+     A                                  9 18'(8-32) RFC 9106 recommends 16 for -
+     A                                      passwords.'
+     A                                      COLOR(BLU)
+     A                                 10  2'Hash length:'
+     A                                      COLOR(BLU)
+     A            B_HLEN         2Y 0B 10 15COLOR(WHT)
+     A                                 10 18'(16-32)'
+     A                                      COLOR(BLU)
+     A                                 11  2'Argon2 variant:'
+     A                                      COLOR(BLU)
+     A            B_VAR          1Y 0B 11 18COLOR(WHT)
+     A                                      RANGE(0 2)
+     A                                 11 20'(0=Argon2d, 1=Argon2i, 2=Argon2id)-
+     A                                      '
+     A                                      COLOR(BLU)
+     A                                 13  2'Encoded hash:'
+     A                                      COLOR(BLU)
+     A                                 13 18'length is'
+     A            D_HLEN         3Y 0O 13 28EDTWRD(' 0 ')
+     A                                 13 34'Elapsed time:'
+     A                                      COLOR(BLU)
+     A            D_ELAPSE       5Y 3O 13 48EDTWRD(' 0.   ')
+     A                                 13 55'seconds'
+     A            D_HASH       130A  O 14  2COLOR(TRQ)
+     A                                 16 28'RFC 9106 recommends Argon2id with -
+     A                                      a time cost of 1 and memory cost of-
+     A                                       2GiB OR'
+     A                                 17 27'a time cost of 3 and a memory cost-
+     A                                       of 64MiB for memory-constrained en-
+     A                                      vironments.'
+     A                                 20  2'Argon2: https://github.com/P-H-C/p-
+     A                                      hc-winner-argon2'
+     A                                 21  2'RFC 9106: https://www.rfc-editor.o-
+     A                                      rg/rfc/rfc9106.html'
+     A                                 22  2'OWASP: https://cheatsheetseries.ow-
+     A                                      asp.org/cheatsheets/Password_Storag-
+     A                                      e_Cheat_Sheet.html'
+     
+     A                                 26108'F11=Reset'
+     A                                      COLOR(BLU)
+     A                                 26122'F12=Cancel'
+     A                                      COLOR(BLU)
+     A                                  4 98'Please note this demo has many'
+     A                                  5 98'self-imposed limitations. The'
+     A                                  6 98'underlying Argon2 service program'
+     A                                  7 98'handles MUCH larger passwords, '
+     A                                  8 98'salts, etc. See the A24I.RPGLEINC'
+     A                                  9 98'copybook for actual limits.'
+     A*----- Verify ------------------------------------------------------------
+     A          R R_VERIFY
+     A                                      CF12(12 'Cancel')
+     A                                  1  2USER
+     A                                      COLOR(BLU)
+     A            D_PGMNAM      10A  O  1 14COLOR(BLU)
+     A                                  1 53'Argon2 - Verify Encoded Hash'
+     A                                      COLOR(WHT)
+     A                                  1114DATE
+     A                                      COLOR(BLU)
+     A                                      EDTCDE(Y)
+     A                                  1124TIME
+     A                                      COLOR(BLU)
+     A                                  2  2'-----------------------------------
+     A                                      ------------------------------------
+     A                                      ------------------------------------
+     A                                      --------------------------'
+     A                                      COLOR(PNK)
+     A                                  3  2'Password:'
+     A                                      COLOR(BLU)
+     A            B_PASS       120A  B  3 12COLOR(WHT)
+     A                                      CHECK(LC)
+     A                                  5  2'Encoded hash:'
+     A                                      COLOR(BLU)
+     A N80 81                           5 16' Hash is verified '
+     A                                      COLOR(GRN)
+     A                                      DSPATR(RI)
+     A  80N81                           5 16' HASH DID NOT VERIFY! '
+     A                                      COLOR(RED)
+     A                                      DSPATR(RI)
+     A                                  5 39'Elapsed time:'
+     A                                      COLOR(BLU)
+     A            D_ELAPSE       5Y 3O  5 53EDTWRD(' 0.   ')
+     A                                  5 60'seconds'
+     A            B_HASH       130A  B  6  2COLOR(WHT)
+     A                                      CHECK(LC)
+     A                                 10  2'Enter the password and encoded has-
+     A                                      h, then press Enter to verify.'
+     A                                 26122'F12=Cancel'
+     A                                      COLOR(BLU)
