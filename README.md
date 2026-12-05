@@ -2,6 +2,8 @@
 
 This is a port of the [Argon2 password hashing functions](https://github.com/p-h-c/phc-winner-argon2) for use on modern IBM i systems.
 
+Please read the [INSTALL.md](INSTALL.md) file for installation instructions.
+
 Db2 for i provides some [hash functions](https://www.ibm.com/docs/en/i/7.6.0?topic=sf-hash-md5-hash-sha1-hash-sha256-hash-sha512) which are powerful and useful for many applications but they are not intended for password hashing. Password hashing requires a function that is slow and memory intensive to make brute-force attacks more difficult. Argon2 is designed to be slow and memory intensive, making it a good choice for password hashing.
 
 [Argon2id is the recommended algorithm for password hashing according to OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and you can read more about Argon2 in [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html).

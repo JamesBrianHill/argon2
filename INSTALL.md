@@ -2,15 +2,15 @@ The source code for this software is meant to be stored in the IFS, not in a Lib
 
 Once you have the source code in the IFS, modify the `/opt/argon2/src/qclsrc/bldargon2.pgm.clp` file to set the &ARGON2LIB and &ROOT variables to the library where you want objects created and the root directory where you have stored the Argon2 source code in the IFS.
 
-Once you've done that, compile the `bldargon2.pgm.clp` program like so:
+When you have completed the minor configuration of `bldargon2.pgm.clp`, compile the program like so:
 
-`CRTBNDCL PGM(mylib/bldargon2) SRCSTMF('path/to/qclsrc/bldargon2.pgm.clp') DBGVIEW(*SOURCE) OPTION(*EVENTF)`
+`CRTBNDCL PGM(mylib/bldargon2) SRCSTMF('path/to/qclsrc/bldargon2.pgm.clp')`
 
 After you've compiled the build program, run it: `CALL mylib/bldargon2`. It will compile the various C source files, create the service program, a validation program, and an interactive test program with a display file. The validation program will execute as part of the build process and you will see, very briefly, the output to STDOUT indicating success or failure of all three Argon2 algorithms.
 
 After the build process is complete, you can `CALL mylib/a24is` to run the interactive test program. In that program you can create encoded Argon2 hashes and verify them.
 
-Please note that the interactive test program (A24IS) artificially limits all of the parameters that go into the Argon2 algorithms. For example, the test program limits the salt to 16 bytes and the memory cost to 64MB. The Argon2 service program itself does not have these limits and you can easily pass in much larger values for all of the parameters. Here are the actual limits ([RFC 9106, Section 3.1](https://www.rfc-editor.org/rfc/rfc9106.html#name-argon2-inputs-and-outputs) has full details):
+Please note that the interactive test program (A24IS) artificially limits all of the parameters that go into the Argon2 algorithms. For example, the test program limits the salt to 16 bytes and the memory cost to 64MB. The Argon2 service program itself does not have these limits and you can easily pass in much larger values for all of the parameters. Here are some of the actual limits ([RFC 9106, Section 3.1](https://www.rfc-editor.org/rfc/rfc9106.html#name-argon2-inputs-and-outputs) has full details):
 
 - Password: 1 to 2^32-1 (4,294,967,295 bytes).
 - Salt: 8 to 2^32-1 (4,294,967,295 bytes).
